@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Receiver Portal</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        .receiver-box {
+            max-width: 860px;
+            margin: 0 auto;
+        }
+
+        .result-text-box {
+            margin-top: 18px;
+            padding: 18px;
+            border-radius: 18px;
+            background: rgba(255,255,255,0.92);
+            border: 1px solid #dbeafe;
+            color: #0f172a;
+            white-space: pre-wrap;
+            line-height: 1.7;
+            max-height: 420px;
+            overflow-y: auto;
+        }
+
+        .error-box {
+            margin-top: 16px;
+            border-radius: 18px;
+            padding: 16px 18px;
+            background: rgba(254,242,242,0.95);
+            border: 1px solid #fecaca;
+            color: #b91c1c;
+            line-height: 1.6;
+            font-weight: 500;
+        }
+
+        .nav-link-top {
+            display: inline-block;
+            margin-bottom: 18px;
+            text-decoration: none;
+            color: #2563eb;
+            font-weight: 700;
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-orb orb-1"></div>
+    <div class="bg-orb orb-2"></div>
+    <div class="bg-orb orb-3"></div>
+
+    <div class="page">
+        <div class="receiver-box">
+            <a href="/" class="nav-link-top">← Back to Sender Portal</a>
+
+            <section class="hero fade-up delay-1">
+                <div class="hero-content">
+                    <p class="hero-badge">Receiver Portal</p>
+                    <h1>Extract and decrypt the protected image.</h1>
+                    <p class="hero-text">
+                        Upload the protected output image, enter the correct password, and recover the original hidden content securely.
+                    </p>
+                </div>
+            </section>
+
+            <section class="panel fade-up delay-2">
+                <h2>Upload Protected Image</h2>
+                <p class="panel-sub">Upload the downloaded stego image and enter the same password used during protection.</p>
+
+                <form action="/receiver_extract" method="POST" enctype="multipart/form-data" class="upload-box">
+                    <h3>Select protected image</h3>
+                    <p>The system will extract the hidden content and verify the password before decrypting.</p>
+
+                    <label class="file-drop">
+                        <input type="file" name="stego_image" required>
+                        <span>Choose protected image</span>
+                    </label>
+
+                    <input type="password" name="password" placeholder="Enter decryption password" required>
+
+                    <button type="submit" class="btn btn-primary" style="margin-top: 14px;">Extract & Decrypt</button>
+                </form>
+
+                {% if error %}
+                    <div class="error-box">{{ error }}</div>
+                {% endif %}
+
+                {% if result %}
+                    <div class="result-box reveal" style="margin-top: 22px;">
+                        <h3>Recovered Content</h3>
+                        <p>The hidden data has been extracted and decrypted successfully.</p>
+
+                        <div class="result-meta">
+                            <strong>Protected image:</strong><br>
+                            <span class="file-name">{{ result.file_name }}</span>
+                        </div>
+
+                        <div class="result-text-box">{{ result.decrypted_text }}</div>
+
+                        <div class="download-grid">
+                            <a href="/download/txt" class="btn btn-success small-btn">TXT</a>
+                            <a href="/download/pdf" class="btn btn-primary small-btn">PDF</a>
+                            <a href="/download/docx" class="btn btn-warning small-btn">Word</a>
+                            <a href="/download/excel" class="btn btn-share small-btn">Excel</a>
+                        </div>
+                    </div>
+                {% endif %}
+            </section>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Secure Sharing Gateway</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="bg-orb orb-1"></div>
+    <div class="bg-orb orb-2"></div>
+    <div class="bg-orb orb-3"></div>
+
+    <div class="page">
+        <header class="topbar fade-up delay-1">
+            <div class="brand">Secure Gateway <span>for Protected File Sharing</span></div>
+            <a href="/receiver" class="btn btn-share">Receiver Portal</a>
+        </header>
+        <section class="hero fade-up delay-2">
+            <div class="hero-content">
+                <p class="hero-badge">Policy-Driven DLP + Steganography</p>
+                <h1>Protect confidential files before sharing them.</h1>
+                <p class="hero-text">
+                    Upload a document, let the system scan it for confidential content, and protect it using password-based steganography before distribution.
+                </p>
+            </div>
+        </section>
+
+        <section class="main-grid">
+            <div class="panel fade-up delay-3">
+                <h2>Upload File</h2>
+                <p class="panel-sub">Supported formats: .txt, .docx, .pdf, .xlsx</p>
+
+                <form action="/upload" method="POST" enctype="multipart/form-data" class="upload-box">
+                    <h3>Select a file to scan</h3>
+                    <p>The uploaded content will be checked for confidentiality before protection is applied.</p>
+
+                    <label class="file-drop">
+                        <input type="file" name="file" required>
+                        <span>Choose file from your system</span>
+                    </label>
+
+                    <button type="submit" class="btn btn-primary">Upload & Scan</button>
+                </form>
+
+                <p class="hint">
+                    This gateway prevents direct sharing of sensitive content without protection.
+                </p>
+            </div>
+
+            <div class="panel fade-up delay-4">
+                <h2>Protection Status</h2>
+                <p class="panel-sub">The system displays only the decision and the next secure action.</p>
+
+                {% if data.file_name %}
+                    <div class="status-card">
+                        <div class="status-label">Uploaded file</div>
+                        <div class="file-name">{{ data.file_name }}</div>
+
+                        {% if data.classification == "Confidential" %}
+                            <div class="classification-pill danger">Confidential content detected</div>
+                        {% else %}
+                            <div class="classification-pill safe">No confidential content detected</div>
+                        {% endif %}
+                    </div>
+                {% else %}
+                    <div class="status-card">
+                        <div class="status-label">Status</div>
+                        <div class="file-name">Waiting for upload</div>
+                        <p class="hint">No file has been scanned yet.</p>
+                    </div>
+                {% endif %}
+
+                {% if data.classification == "Confidential" and not data.stego_image %}
+                    <div class="notice warning-box">
+                        Confidential content was found in the uploaded file. Enter a password below to generate the protected image.
+                    </div>
+
+                    <form action="/protect" method="POST" class="protect-form">
+                        <input type="password" name="password" placeholder="Enter password to protect the file" required>
+                        <button type="submit" class="btn btn-warning">Generate Protected Image</button>
+                    </form>
+                {% elif data.file_name and data.classification == "Public" %}
+                    <div class="notice success-box">
+                        No confidential content was found. The file does not require steganographic protection.
+                    </div>
+                {% endif %}
+
+                {% if data.stego_image %}
+                    <div class="result-box reveal">
+                        <h3>Protected Output</h3>
+                        <p>The protected image has been generated successfully and is ready for download or sharing.</p>
+
+                        <div class="result-meta">
+                            <strong>Generated file name:</strong>
+                            <div class="file-name">{{ data.generated_file_name }}</div>
+                        </div>
+
+                        <div class="preview-wrap">
+                            <img src="/generated/{{ data.stego_image }}" alt="Protected output image">
+                        </div>
+
+                        <div class="actions">
+                            <a href="/generated/{{ data.stego_image }}" download class="btn btn-success">Download</a>
+                            <button type="button" class="btn btn-share" onclick="shareFile('{{ data.generated_file_name }}')">Share</button>
+                        </div>
+
+                        <p class="hint" id="shareMessage"></p>
+                    </div>
+                {% endif %}
+            </div>
+        </section>
+    </div>
+
+    <script>
+        async function shareFile(filename) {
+            const url = `${window.location.origin}/generated/${filename}`;
+            const shareMessage = document.getElementById("shareMessage");
+
+            if (navigator.share) {
+                try {
+                    await navigator.share({
+                        title: "Protected Output Image",
+                        text: "Protected image generated by Secure Gateway",
+                        url: url
+                    });
+                    if (shareMessage) {
+                        shareMessage.textContent = "Share dialog opened successfully.";
+                    }
+                } catch (error) {
+                    if (shareMessage) {
+                        shareMessage.textContent = "Share cancelled or not supported for this action.";
+                    }
+                }
+            } else {
+                try {
+                    await navigator.clipboard.writeText(url);
+                    if (shareMessage) {
+                        shareMessage.textContent = "Direct share is not supported in this browser. Link copied instead.";
+                    }
+                } catch (error) {
+                    if (shareMessage) {
+                        shareMessage.textContent = "Sharing is not supported in this browser.";
+                    }
+                }
+            }
+        }
+    </script>
+</body>
+</html>

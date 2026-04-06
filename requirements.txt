@@ -1,0 +1,7 @@
+Flask
+fpdf2
+python-docx
+pandas
+Pillow
+cryptography
+openpyxl
